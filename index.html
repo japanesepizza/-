@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>超高速！腰振りパンパン選手権DX | 無料ブラウザ連打ゲーム</title>
+  <meta name="description" content="画面を爆速連打して世界記録を目指せ！最速イクゥモード＆10秒連打アタック搭載。スマホ2本指連打・PC対応の無料バカゲー！" />
+
+  <!-- =========================================================
+       SNSシェア用 OGP / Twitter Card 設定（GitHub Pages公開用）
+       ※公開後、以下の【要書き換え】のURLをご自身の公開URLに変更してください
+       ========================================================= -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="超高速！腰振りパンパン選手権DX" />
+  <meta property="og:description" content="画面を爆速連打して世界記録をブチ抜け！あなたは「そこらへんの童帝」か、「世界最高のテクニシャン」か！？" />
+  <!-- 【要書き換え】GitHub Pagesで発行された公開URL（例: https://ユーザー名.github.io/リポジトリ名/） -->
+  <meta property="og:url" content="https://example.github.io/panpan-dx/" />
+  <!-- 【要書き換え】シェア時に表示されるサムネイル画像URL（推奨サイズ: 1200x630px） -->
+  <meta property="og:image" content="https://example.github.io/panpan-dx/ogp.png" />
+  <meta property="og:site_name" content="超高速！腰振りパンパン選手権DX" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="超高速！腰振りパンパン選手権DX" />
+  <meta name="twitter:description" content="画面を爆速連打して世界記録をブチ抜け！スマホで今すぐ遊べる無料バカゲー！" />
+  <!-- 【要書き換え】Twitterカード用画像URL -->
+  <meta name="twitter:image" content="https://example.github.io/panpan-dx/ogp.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #09090b;
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+    }
+
+    #game-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* アーケード×和風コミック調の太枠 */
+    .comic-box {
+      border: 3.5px solid #09090b;
+      box-shadow: 4px 4px 0 #09090b;
+    }
+
+    .comic-btn {
+      border: 3.5px solid #09090b;
+      box-shadow: 0 5px 0 #09090b;
+      transition: transform 0.06s ease, box-shadow 0.06s ease, opacity 0.15s ease;
+    }
+    .comic-btn:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #09090b;
+    }
+    .comic-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .text-stroke {
+      -webkit-text-stroke: 2.5px #09090b;
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0 #09090b;
+    }
+    .text-stroke-lg {
+      -webkit-text-stroke: 5px #09090b;
+      paint-order: stroke fill;
+      text-shadow: 6px 6px 0 #09090b;
+    }
+
+    /* FEVER虹色サイケデリック点滅 */
+    @keyframes feverFlash {
+      0%   { background-color: rgba(255, 0, 128, 0.36); }
+      20%  { background-color: rgba(255, 220, 0, 0.36); }
+      40%  { background-color: rgba(0, 255, 140, 0.36); }
+      60%  { background-color: rgba(0, 195, 255, 0.36); }
+      80%  { background-color: rgba(180, 0, 255, 0.36); }
+      100% { background-color: rgba(255, 0, 128, 0.36); }
+    }
+    .fever-active {
+      animation: feverFlash 0.18s linear infinite;
+    }
+
+    /* ホワイトアウトフラッシュ */
+    @keyframes whiteoutAnim {
+      0%   { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    .whiteout-flash {
+      animation: whiteoutAnim 0.55s ease-out forwards;
+    }
+
+    /* ド派手カットイン */
+    @keyframes megaPop {
+      0%   { transform: scale(0.2) rotate(-12deg); opacity: 0; }
+      65%  { transform: scale(1.15) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .mega-pop {
+      animation: megaPop 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* 称号ハンコ押下アニメーション */
+    @keyframes hankoStamp {
+      0%   { transform: scale(3.2) rotate(-18deg); opacity: 0; }
+      70%  { transform: scale(0.92) rotate(-4deg); opacity: 1; }
+      85%  { transform: scale(1.06) rotate(-5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+    }
+    .hanko-stamp {
+      animation: hankoStamp 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* WR更新パルス */
+    @keyframes wrPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .wr-pulse {
+      animation: wrPulse 0.45s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrapper">
+    <!-- メイン描画キャンバス -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- FEVER虹色オーバーレイ -->
+    <div id="fever-overlay" class="hidden absolute inset-0 pointer-events-none z-10"></div>
+
+    <!-- ホワイトアウト用オーバーレイ -->
+    <div id="whiteout-overlay" class="hidden absolute inset-0 bg-white pointer-events-none z-30"></div>
+
+    <!-- 上部ヘッダー＆HUD -->
+    <div class="absolute top-0 left-0 right-0 p-2 sm:p-3 flex flex-col gap-1.5 z-20 pointer-events-none">
+      <!-- 1段目：モード切替タブ＆ミュート -->
+      <div class="max-w-lg w-full mx-auto flex items-center justify-between gap-2">
+        <div class="flex-1 flex bg-zinc-900/95 p-1 rounded-2xl border-[3px] border-zinc-950 shadow-lg pointer-events-auto gap-1">
+          <button id="tab-speedrun" class="flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-black transition-all bg-yellow-400 text-zinc-950 shadow">
+            ⚡ 最速イクゥ(50回)
+          </button>
+          <button id="tab-score" class="flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-black transition-all text-zinc-300 hover:text-white">
+            ⏱ 10秒連打アタック
+          </button>
+        </div>
+
+        <button id="sound-btn" class="comic-btn pointer-events-auto bg-white hover:bg-yellow-100 text-zinc-950 rounded-2xl px-3 py-1.5 text-sm font-black shrink-0" aria-label="効果音のオンオフ">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+
+      <!-- 2段目：世界記録（WR）比較バー＆メインHUD -->
+      <div class="max-w-lg w-full mx-auto bg-white/95 comic-box rounded-2xl p-2 sm:p-2.5">
+        <!-- 世界記録（WR）ライン -->
+        <div class="flex justify-between items-center text-[11px] sm:text-xs font-black bg-zinc-950 text-yellow-300 rounded-xl px-2.5 py-1 mb-1.5">
+          <span>🌍 世界記録(WR): <span id="hud-wr" class="text-white">2.80秒</span></span>
+          <span id="hud-wr-status" class="text-cyan-300">WRに挑戦せよ！</span>
+        </div>
+
+        <!-- スコア数値 -->
+        <div class="flex justify-between items-baseline mb-1 px-1">
+          <div class="text-xs sm:text-sm font-black text-zinc-800">
+            ⏱ <span id="hud-time" class="text-xl sm:text-2xl text-rose-600">0.00</span>秒
+          </div>
+          <div class="text-xs sm:text-sm font-black text-zinc-800">
+            💥 <span id="hud-count" class="text-xl sm:text-2xl text-zinc-950">0</span> 回
+          </div>
+          <div class="text-xs sm:text-sm font-black text-zinc-600">
+            <span id="hud-tps" class="text-lg sm:text-xl text-cyan-600">0.0</span> /秒
+          </div>
+        </div>
+
+        <!-- テンション＆FEVERゲージ -->
+        <div class="relative w-full h-5 sm:h-6 bg-zinc-200 rounded-xl border-[3px] border-zinc-950 overflow-hidden">
+          <div id="tension-bar" class="h-full bg-gradient-to-r from-yellow-400 via-orange-500 to-fuchsia-600 transition-all duration-75" style="width: 0%"></div>
+          <div id="tension-text" class="absolute inset-0 flex items-center justify-center text-[11px] sm:text-xs font-black text-white text-stroke tracking-wider">
+            テンション 0%
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- スタート待機プロンプト -->
+    <div id="start-prompt" class="absolute inset-x-0 bottom-14 sm:bottom-16 flex flex-col items-center justify-center px-4 pointer-events-none z-20">
+      <div class="bg-gradient-to-r from-fuchsia-600 via-rose-500 to-orange-500 text-yellow-300 comic-box rounded-3xl px-5 py-3 sm:px-8 sm:py-3.5 text-center animate-bounce max-w-md w-full">
+        <div class="text-lg sm:text-2xl font-black text-stroke tracking-wider">
+          画面連打 / Space・Z・Xで開始！
+        </div>
+        <div id="mode-desc" class="text-[11px] sm:text-xs font-black text-white mt-0.5">
+          50回連打でイクゥ達成！スマホ2本指連打もOK！
+        </div>
+      </div>
+    </div>
+
+    <!-- 画面下部：自己ベスト＆称号コンプリート率フッター -->
+    <div class="absolute bottom-2 left-0 right-0 px-3 flex justify-center pointer-events-none z-20">
+      <div class="bg-zinc-950/85 border-2 border-yellow-400/80 text-white rounded-full px-4 py-1 text-[11px] sm:text-xs font-black flex items-center gap-3 shadow-lg pointer-events-auto">
+        <span>👑 自己ベスト: <span id="footer-best" class="text-yellow-300">---</span></span>
+        <span class="text-zinc-500">|</span>
+        <button id="open-collection-btn" class="text-cyan-300 hover:text-cyan-200 underline decoration-dotted">
+          🏅 獲得称号 <span id="footer-comp">0/6</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- フィニッシュ巨大カットイン -->
+    <div id="climax-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-30 px-4 text-center">
+      <div id="climax-wr-banner" class="hidden bg-gradient-to-r from-yellow-300 via-amber-400 to-yellow-200 text-red-700 border-4 border-zinc-950 px-5 py-1.5 rounded-full text-lg sm:text-2xl font-black mb-3 shadow-2xl wr-pulse">
+        👑 NEW WORLD RECORD!! 👑
+      </div>
+      <div id="climax-text" class="text-5xl sm:text-8xl font-black text-yellow-300 text-stroke-lg mega-pop leading-tight">
+        イクゥゥゥッ！！
+      </div>
+    </div>
+
+    <!-- リザルトモーダル -->
+    <div id="result-modal" class="hidden absolute inset-0 bg-zinc-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-40 overflow-y-auto">
+      <div class="max-w-md w-full bg-yellow-300 comic-box rounded-3xl p-4 sm:p-5 text-center mega-pop my-auto">
+        <!-- NEW WORLD RECORD / NEW RECORD バッジ -->
+        <div id="res-wr-badge" class="hidden mb-1.5">
+          <span class="wr-pulse inline-block bg-gradient-to-r from-amber-400 via-yellow-200 to-amber-500 text-red-700 text-xs sm:text-sm font-black px-4 py-1 rounded-full border-2 border-zinc-950 shadow">
+            🌍 NEW WORLD RECORD!! 世界記録更新！
+          </span>
+        </div>
+        <div id="res-pb-badge" class="hidden mb-1.5">
+          <span class="inline-block bg-gradient-to-r from-fuchsia-600 to-cyan-500 text-white text-xs font-black px-3.5 py-0.5 rounded-full border-2 border-zinc-950">
+            🎉 自己ベスト更新！
+          </span>
+        </div>
+
+        <div id="res-mode-badge" class="inline-block bg-zinc-950 text-yellow-300 text-[11px] font-black px-3.5 py-0.5 rounded-full mb-1">
+          ⚡ 最速イクゥモード
+        </div>
+
+        <!-- 推定世界ランキング＆WR差 -->
+        <div class="bg-zinc-950 text-white rounded-2xl p-2.5 mb-3 border-2 border-zinc-800">
+          <div id="res-world-rank" class="text-base sm:text-lg font-black text-cyan-300">
+            🌍 世界推定 42位（上位 0.1%）
+          </div>
+          <div id="res-wr-diff" class="text-[11px] sm:text-xs font-bold text-zinc-300 mt-0.5">
+            世界記録まであと 0.62秒！
+          </div>
+        </div>
+
+        <!-- 巨大ハンコ押下アニメーション称号 -->
+        <div class="relative bg-white comic-box rounded-2xl p-3 mb-3 overflow-hidden">
+          <div class="text-[10px] font-black text-zinc-400 mb-1">認定称号</div>
+          <div id="res-title-stamp" class="inline-block border-4 border-red-600 text-red-600 rounded-xl px-3 py-1 bg-red-50/90">
+            <div id="res-title" class="text-xl sm:text-2xl font-black tracking-tight leading-tight">
+              世界最高のテクニシャン
+            </div>
+          </div>
+          <div id="res-comment" class="text-xs font-black text-zinc-700 mt-2">
+            その腰使い、もはや人間国宝
+          </div>
+        </div>
+
+        <!-- 記録スタッツ -->
+        <div class="grid grid-cols-3 gap-2 mb-3.5">
+          <div class="bg-white border-[3px] border-zinc-950 rounded-2xl p-2">
+            <div class="text-[10px] font-black text-zinc-500">タイム</div>
+            <div id="res-time" class="text-base sm:text-lg font-black text-rose-600">3.42秒</div>
+          </div>
+          <div class="bg-white border-[3px] border-zinc-950 rounded-2xl p-2">
+            <div class="text-[10px] font-black text-zinc-500">連打数</div>
+            <div id="res-count" class="text-base sm:text-lg font-black text-zinc-950">50回</div>
+          </div>
+          <div class="bg-white border-[3px] border-zinc-950 rounded-2xl p-2">
+            <div class="text-[10px] font-black text-zinc-500">秒間連打</div>
+            <div id="res-tps" class="text-base sm:text-lg font-black text-cyan-600">14.6/秒</div>
+          </div>
+        </div>
+
+        <!-- アクション＆シェアボタン -->
+        <div class="space-y-2">
+          <button id="retry-btn" class="comic-btn w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-lg font-black tracking-wider">
+            🔥 もう1回！（即リトライ）
+          </button>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="share-x-btn" class="comic-btn py-2.5 px-2 rounded-2xl bg-black hover:bg-zinc-800 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+              <span>Xでポスト</span>
+            </button>
+
+            <button id="copy-btn" class="comic-btn py-2.5 px-2 rounded-2xl bg-white hover:bg-zinc-100 text-zinc-950 text-xs sm:text-sm font-black flex items-center justify-center gap-1.5">
+              <span>📋</span>
+              <span>結果をコピー</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 称号図鑑コレクションモーダル -->
+    <div id="collection-modal" class="hidden absolute inset-0 bg-zinc-950/85 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="max-w-md w-full bg-white comic-box rounded-3xl p-5 text-center mega-pop">
+        <div class="flex justify-between items-center mb-3">
+          <h3 class="text-lg sm:text-xl font-black text-zinc-950">🏅 称号コレクション図鑑</h3>
+          <button id="close-collection-btn" class="bg-zinc-900 text-white rounded-xl px-3 py-1 text-xs font-black">閉じる</button>
+        </div>
+        <div id="collection-list" class="space-y-2 text-left max-h-[60vh] overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+
+    <!-- コピー完了トースト -->
+    <div id="toast" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 bg-zinc-950 text-yellow-300 border-2 border-yellow-300 px-5 py-2 rounded-full text-sm font-black shadow-2xl z-50">
+      コピーしました！
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     * 超高速！腰振りパンパン選手権DX - メインスクリプト
+     * ============================================================
+     */
+
+    // --- 1. 世界記録(WR)基準 & 6段階ネタ称号データ ---
+    const WR_SPEEDRUN = 2.80; // 最速イクゥ(50回) 世界記録基準（秒）
+    const WR_SCORE = 160;     // 10秒連打アタック 世界記録基準（回）
+    const SPEEDRUN_TARGET = 50;
+    const SCORE_TIME_LIMIT = 10.0;
+
+    const TITLES = [
+      {
+        id: 'doutei',
+        name: 'そこらへんの童帝',
+        comment: 'まずは指の筋トレから始めよう',
+        badge: '🐣'
+      },
+      {
+        id: 'kids',
+        name: '見習い腰振りキッズ',
+        comment: 'まだリズムがぎこちない！',
+        badge: '🔰'
+      },
+      {
+        id: 'shokunin',
+        name: '街一番のパンパン職人',
+        comment: '近所でちょっと噂になるレベル',
+        badge: '🔨'
+      },
+      {
+        id: 'bancho',
+        name: '音速のピストン番長',
+        comment: '摩擦熱でズボンが焦げている',
+        badge: '🔥'
+      },
+      {
+        id: 'technician',
+        name: '世界最高のテクニシャン',
+        comment: 'その腰使い、もはや人間国宝',
+        badge: '💎'
+      },
+      {
+        id: 'god',
+        name: '宇宙創世の腰神（ゴッド）',
+        comment: '物理法則を破壊した伝説',
+        badge: '👑'
+      }
+    ];
+
+    // --- 2. Web Audio API サウンドエンジン ---
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      }
+
+      toggle() {
+        this.enabled = !this.enabled;
+        return this.enabled;
+      }
+
+      // 連打「パンッ！」音（テンションでピッチ上昇）
+      playPan(ratio = 0) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        const bufSize = Math.floor(this.ctx.sampleRate * 0.048);
+        const buf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.3);
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buf;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1000 + ratio * 1200, now);
+        filter.Q.value = 1.6;
+
+        const nGain = this.ctx.createGain();
+        nGain.gain.setValueAtTime(0.55, now);
+        nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.048);
+
+        noise.connect(filter);
+        filter.connect(nGain);
+        nGain.connect(this.ctx.destination);
+        noise.start(now);
+
+        const osc = this.ctx.createOscillator();
+        const oGain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const baseFreq = 240 + ratio * 340;
+        osc.frequency.setValueAtTime(baseFreq * 1.65, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.5, now + 0.065);
+
+        oGain.gain.setValueAtTime(0.45, now);
+        oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+        osc.connect(oGain);
+        oGain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      // FEVER突入音（キュイーン！）
+      playFeverStart() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const freqs = [523.25, 659.25, 783.99, 1046.5];
+        freqs.forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, now + i * 0.045);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.5, now + i * 0.045 + 0.18);
+          g.gain.setValueAtTime(0.12, now + i * 0.045);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.045 + 0.2);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now + i * 0.045);
+          osc.stop(now + i * 0.045 + 0.22);
+        });
+      }
+
+      // フィニッシュ爆発＆宇宙打ち上げ＆ファンファーレ
+      playFinishFanfare(isWR = false) {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+
+        // 爆発ドーン
+        const expOsc = this.ctx.createOscillator();
+        const expGain = this.ctx.createGain();
+        expOsc.type = 'sine';
+        expOsc.frequency.setValueAtTime(160, now);
+        expOsc.frequency.exponentialRampToValueAtTime(28, now + 0.5);
+        expGain.gain.setValueAtTime(0.75, now);
+        expGain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+        expOsc.connect(expGain);
+        expGain.connect(this.ctx.destination);
+        expOsc.start(now);
+        expOsc.stop(now + 0.55);
+
+        // ロケット音
+        const rocket = this.ctx.createOscillator();
+        const rGain = this.ctx.createGain();
+        rocket.type = 'sawtooth';
+        rocket.frequency.setValueAtTime(220, now + 0.06);
+        rocket.frequency.exponentialRampToValueAtTime(2100, now + 0.78);
+        rGain.gain.setValueAtTime(0.14, now + 0.06);
+        rGain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+        rocket.connect(rGain);
+        rGain.connect(this.ctx.destination);
+        rocket.start(now + 0.06);
+        rocket.stop(now + 0.82);
+
+        // ファンファーレ
+        const notes = isWR
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0]
+          : [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        notes.forEach((freq, idx) => {
+          const t = now + 0.1 + idx * 0.07;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.13, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.48);
+        });
+      }
+
+      // 称号ハンコ押下音（ドスン！）
+      playHankoStamp() {
+        if (!this.enabled || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+        g.gain.setValueAtTime(0.65, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // --- 3. localStorage管理（自己ベスト＆称号コレクション） ---
+    const KEY_BEST_SPEED = 'panpan_dx_best_speed_v1';
+    const KEY_BEST_SCORE = 'panpan_dx_best_score_v1';
+    const KEY_TITLES = 'panpan_dx_titles_v1';
+
+    function getBest(m) {
+      try {
+        const v = localStorage.getItem(m === 'speedrun' ? KEY_BEST_SPEED : KEY_BEST_SCORE);
+        return v !== null ? parseFloat(v) : null;
+      } catch (e) { return null; }
+    }
+    function setBest(m, val) {
+      try { localStorage.setItem(m === 'speedrun' ? KEY_BEST_SPEED : KEY_BEST_SCORE, String(val)); } catch (e) {}
+    }
+    function getUnlockedTitles() {
+      try {
+        const raw = localStorage.getItem(KEY_TITLES);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+    function unlockTitle(id) {
+      const list = getUnlockedTitles();
+      if (!list.includes(id)) {
+        list.push(id);
+        try { localStorage.setItem(KEY_TITLES, JSON.stringify(list)); } catch (e) {}
+      }
+    }
+
+    // --- 4. ゲーム状態 ---
+    let mode = 'speedrun'; // 'speedrun' | 'score'
+    let state = 'IDLE';    // 'IDLE' | 'PLAYING' | 'SLOWMO' | 'CLIMAX' | 'RESULT'
+
+    let tapCount = 0;
+    let elapsedTime = 0;
+    let tension = 0;
+    let isFever = false;
+    let recentTaps = [];
+    let retryLocked = false;
+    let currentShareText = '';
+    let lastTouchTime = 0;
+
+    // キャラ＆エフェクト
+    let hipDir = 1;
+    let hipOffset = 0;
+    let hipTarget = 0;
+    let afterimages = [];
+    let shockwaves = [];
+    let floatingTexts = [];
+    let sweatParticles = [];
+    let flameParticles = [];
+    let confettiParticles = [];
+    let stars = [];
+    let shakePower = 0;
+    let blastY = 0;
+    let blastRot = 0;
+    let phaseTimer = 0;
+    let isCurrentRunWR = false;
+
+    // 宇宙背景用の星を初期化
+    for (let i = 0; i < 90; i++) {
+      stars.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 1 + Math.random() * 2.5,
+        twinkle: Math.random() * Math.PI * 2
+      });
+    }
+
+    // --- 5. DOM参照 ---
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrapper = document.getElementById('game-wrapper');
+    const feverOverlay = document.getElementById('fever-overlay');
+    const whiteoutOverlay = document.getElementById('whiteout-overlay');
+    const startPrompt = document.getElementById('start-prompt');
+    const climaxOverlay = document.getElementById('climax-overlay');
+    const climaxWrBanner = document.getElementById('climax-wr-banner');
+    const resultModal = document.getElementById('result-modal');
+    const collectionModal = document.getElementById('collection-modal');
+    const toastEl = document.getElementById('toast');
+
+    const tabSpeedrun = document.getElementById('tab-speedrun');
+    const tabScore = document.getElementById('tab-score');
+    const soundBtn = document.getElementById('sound-btn');
+    const soundIcon = document.getElementById('sound-icon');
+    const retryBtn = document.getElementById('retry-btn');
+
+    const hudWr = document.getElementById('hud-wr');
+    const hudWrStatus = document.getElementById('hud-wr-status');
+    const hudTime = document.getElementById('hud-time');
+    const hudCount = document.getElementById('hud-count');
+    const hudTps = document.getElementById('hud-tps');
+    const tensionBar = document.getElementById('tension-bar');
+    const tensionText = document.getElementById('tension-text');
+    const modeDesc = document.getElementById('mode-desc');
+    const footerBest = document.getElementById('footer-best');
+    const footerComp = document.getElementById('footer-comp');
+
+    // --- 6. リサイズ＆ズーム防止 ---
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    document.addEventListener('gesturestart', (e) => e.preventDefault());
+    document.addEventListener('dblclick', (e) => e.preventDefault());
+
+    // --- 7. モード切替＆UI更新 ---
+    function switchMode(newMode) {
+      if (state === 'SLOWMO' || state === 'CLIMAX') return;
+      mode = newMode;
+      updateModeUI();
+      resetGame();
+    }
+
+    function updateModeUI() {
+      if (mode === 'speedrun') {
+        tabSpeedrun.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-black transition-all bg-yellow-400 text-zinc-950 shadow';
+        tabScore.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-black transition-all text-zinc-300 hover:text-white';
+        hudWr.textContent = `${WR_SPEEDRUN.toFixed(2)}秒`;
+        modeDesc.textContent = `${SPEEDRUN_TARGET}回連打でイクゥ達成！スマホ2本指連打もOK！`;
+      } else {
+        tabScore.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-black transition-all bg-cyan-400 text-zinc-950 shadow';
+        tabSpeedrun.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs sm:text-sm font-black transition-all text-zinc-300 hover:text-white';
+        hudWr.textContent = `${WR_SCORE}回`;
+        modeDesc.textContent = '10秒間で何回パンパンできるか限界に挑戦！2本指OK！';
+      }
+      refreshFooterStats();
+    }
+
+    function refreshFooterStats() {
+      const best = getBest(mode);
+      footerBest.textContent = best === null ? '---' : (mode === 'speedrun' ? `${best.toFixed(2)}秒` : `${best}回`);
+      const unlocked = getUnlockedTitles();
+      footerComp.textContent = `${unlocked.length}/${TITLES.length}`;
+    }
+
+    tabSpeedrun.addEventListener('click', (e) => { e.stopPropagation(); switchMode('speedrun'); });
+    tabScore.addEventListener('click', (e) => { e.stopPropagation(); switchMode('score'); });
+
+    soundBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sound.init();
+      const on = sound.toggle();
+      soundIcon.textContent = on ? '🔊' : '🔇';
+    });
+
+    // 称号図鑑モーダル
+    document.getElementById('open-collection-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const unlocked = getUnlockedTitles();
+      const listEl = document.getElementById('collection-list');
+      listEl.innerHTML = '';
+      TITLES.forEach((t) => {
+        const has = unlocked.includes(t.id);
+        const div = document.createElement('div');
+        div.className = `p-2.5 rounded-2xl border-2 ${has ? 'bg-yellow-50 border-zinc-950' : 'bg-zinc-100 border-zinc-300 opacity-65'}`;
+        div.innerHTML = `
+          <div class="flex items-center gap-2">
+            <span class="text-xl">${has ? t.badge : '🔒'}</span>
+            <div>
+              <div class="text-sm font-black ${has ? 'text-zinc-950' : 'text-zinc-500'}">${has ? t.name : '？？？？？？'}</div>
+              <div class="text-[11px] font-bold text-zinc-500">${has ? t.comment : '条件を満たすと解放されます'}</div>
+            </div>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+      collectionModal.classList.remove('hidden');
+    });
+    document.getElementById('close-collection-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      collectionModal.classList.add('hidden');
+    });
+
+    // --- 8. リセット ---
+    function resetGame() {
+      state = 'IDLE';
+      tapCount = 0;
+      elapsedTime = 0;
+      tension = 0;
+      isFever = false;
+      recentTaps = [];
+      retryLocked = false;
+      isCurrentRunWR = false;
+
+      hipDir = 1;
+      hipOffset = 0;
+      hipTarget = 0;
+      afterimages = [];
+      shockwaves = [];
+      floatingTexts = [];
+      sweatParticles = [];
+      flameParticles = [];
+      confettiParticles = [];
+      shakePower = 0;
+      blastY = 0;
+      blastRot = 0;
+      phaseTimer = 0;
+
+      feverOverlay.classList.add('hidden');
+      feverOverlay.classList.remove('fever-active');
+      whiteoutOverlay.classList.add('hidden');
+      whiteoutOverlay.classList.remove('whiteout-flash');
+      climaxOverlay.classList.add('hidden');
+      climaxWrBanner.classList.add('hidden');
+      resultModal.classList.add('hidden');
+      startPrompt.classList.remove('hidden');
+      hudWrStatus.textContent = 'WRに挑戦せよ！';
+      hudWrStatus.className = 'text-cyan-300';
+
+      refreshFooterStats();
+      updateHUD();
+    }
+
+    // --- 9. 連打入力処理（マルチタッチ完全対応＋PCキー） ---
+    function handleTap(clientX, clientY) {
+      sound.init();
+      if (state === 'RESULT' || state === 'SLOWMO' || state === 'CLIMAX') return;
+      if (!collectionModal.classList.contains('hidden')) return;
+
+      if (state === 'IDLE') {
+        state = 'PLAYING';
+        startPrompt.classList.add('hidden');
+      }
+
+      tapCount++;
+      const nowMs = performance.now();
+      recentTaps.push(nowMs);
+      recentTaps = recentTaps.filter(t => nowMs - t <= 1000);
+      const currentTps = recentTaps.length;
+
+      // テンション計算
+      if (mode === 'speedrun') {
+        tension = Math.min(100, (tapCount / SPEEDRUN_TARGET) * 100);
+      } else {
+        tension = Math.min(100, (tapCount / 100) * 100);
+      }
+
+      // FEVER判定（秒間10連打以上 or ゲージ80%以上）
+      if (!isFever && (currentTps >= 10 || tension >= 80)) {
+        isFever = true;
+        sound.playFeverStart();
+        feverOverlay.classList.remove('hidden');
+        feverOverlay.classList.add('fever-active');
+      }
+
+      // カラフルな残像を登録
+      const ghostColors = ['#ff007f', '#00f0ff', '#ffe600', '#00ff66', '#a855f7'];
+      afterimages.push({
+        offset: hipOffset,
+        alpha: 0.72,
+        color: isFever ? ghostColors[tapCount % ghostColors.length] : '#ffffff'
+      });
+      if (afterimages.length > 7) afterimages.shift();
+
+      hipDir *= -1;
+      const amp = 28 + (tension / 100) * 34;
+      hipTarget = hipDir * amp;
+
+      shakePower = Math.min(30, 5 + (tension / 100) * 18 + (isFever ? 6 : 0));
+      sound.playPan(tension / 100);
+
+      const cx = clientX ?? window.innerWidth / 2;
+      const cy = clientY ?? window.innerHeight / 2;
+      spawnPanText(cx, cy);
+      if (isFever || tension >= 40) {
+        spawnShockwave(window.innerWidth / 2 + hipTarget * 0.4, window.innerHeight / 2 + 60);
+      }
+      spawnSweat(isFever ? 3 : 1);
+
+      // 最速イクゥモードのクリア判定
+      if (mode === 'speedrun' && tapCount >= SPEEDRUN_TARGET) {
+        startFinishSequence();
+      }
+    }
+
+    // スマホ：touchstartでchangedTouchesを全カウント（2本指・3本指同時押し対応）
+    wrapper.addEventListener('touchstart', (e) => {
+      if (e.target.closest('button')) return;
+      lastTouchTime = performance.now();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        handleTap(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    // PCマウスクリック（タッチ直後のゴーストクリックを除外）
+    wrapper.addEventListener('mousedown', (e) => {
+      if (performance.now() - lastTouchTime < 450) return;
+      if (e.target.closest('button')) return;
+      handleTap(e.clientX, e.clientY);
+    });
+
+    // PCキーボード（Space / Enter / Z / X、長押しリピート無効）
+    window.addEventListener('keydown', (e) => {
+      if (e.repeat) return;
+      if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ' || e.code === 'KeyX') {
+        e.preventDefault();
+        if (state === 'RESULT') {
+          if (!retryLocked && (e.code === 'Space' || e.code === 'Enter')) resetGame();
+        } else {
+          handleTap(
+            window.innerWidth / 2 + (Math.random() - 0.5) * 190,
+            window.innerHeight / 2 + (Math.random() - 0.5) * 120
+          );
+        }
+      }
+    });
+
+    // --- 10. パーティクル生成 ---
+    function spawnShockwave(x, y) {
+      shockwaves.push({
+        x, y,
+        r: 14,
+        maxR: 85 + (isFever ? 75 : 35),
+        color: isFever ? '#00f0ff' : '#fb923c',
+        life: 0.24,
+        maxLife: 0.24
+      });
+    }
+
+    function spawnPanText(x, y) {
+      let pool = ['パン！', 'ポコッ'];
+      let color = '#fef08a';
+      if (isFever) {
+        pool = ['イクゥ！！', '超爆速！！', 'ズドドド！！', 'パンパンパン！'];
+        color = '#ff007f';
+      } else if (tension >= 35) {
+        pool = ['パンパン！', 'ズドドド！', '速すぎィ！'];
+        color = '#fb923c';
+      }
+      floatingTexts.push({
+        text: pool[Math.floor(Math.random() * pool.length)],
+        x: x + (Math.random() - 0.5) * 55,
+        y: y - 15 + (Math.random() - 0.5) * 35,
+        vx: (Math.random() - 0.5) * 180,
+        vy: -165 - Math.random() * 130,
+        rot: (Math.random() - 0.5) * 0.65,
+        scale: 0.9 + (tension / 100) * 0.65,
+        color,
+        life: 0.6,
+        maxLife: 0.6
+      });
+    }
+
+    function spawnSweat(count) {
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2 - 40;
+      for (let i = 0; i < count; i++) {
+        const a = -Math.PI * 0.12 - Math.random() * Math.PI * 0.76;
+        const spd = 180 + Math.random() * 250;
+        sweatParticles.push({
+          x: cx + (Math.random() - 0.5) * 30,
+          y: cy,
+          vx: Math.cos(a) * spd,
+          vy: Math.sin(a) * spd,
+          size: 4.5 + Math.random() * 4.5,
+          life: 0.65,
+          maxLife: 0.65
+        });
+      }
+    }
+
+    function spawnConfetti(count, isGold = false) {
+      const colors = isGold
+        ? ['#fde047', '#facc15', '#f59e0b', '#ffffff', '#fef08a']
+        : ['#ff007f', '#ffe600', '#00f0ff', '#00ff66', '#a855f7', '#ff5500'];
+      for (let i = 0; i < count; i++) {
+        confettiParticles.push({
+          x: Math.random() * window.innerWidth,
+          y: -20 - Math.random() * 240,
+          vx: (Math.random() - 0.5) * 240,
+          vy: 200 + Math.random() * 340,
+          w: 8 + Math.random() * 8,
+          h: 12 + Math.random() * 10,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 15,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    // --- 11. フィニッシュ演出（スローモ → ホワイトアウト → 宇宙打ち上げ） ---
+    function startFinishSequence() {
+      state = 'SLOWMO';
+      phaseTimer = 0.28; // 一瞬のスローモーション
+      const finalTime = mode === 'speedrun' ? elapsedTime : SCORE_TIME_LIMIT;
+      isCurrentRunWR = mode === 'speedrun'
+        ? (finalTime <= WR_SPEEDRUN)
+        : (tapCount >= WR_SCORE);
+    }
+
+    function triggerClimaxBlast() {
+      state = 'CLIMAX';
+      phaseTimer = 1.65;
+      shakePower = 42;
+      sound.playFinishFanfare(isCurrentRunWR);
+
+      // ホワイトアウトフラッシュ
+      whiteoutOverlay.classList.remove('hidden', 'whiteout-flash');
+      void whiteoutOverlay.offsetWidth;
+      whiteoutOverlay.classList.add('whiteout-flash');
+
+      climaxOverlay.classList.remove('hidden');
+      climaxWrBanner.classList.toggle('hidden', !isCurrentRunWR);
+      spawnConfetti(isCurrentRunWR ? 180 : 110, isCurrentRunWR);
+    }
+
+    // --- 12. 推定世界順位＆称号判定＆リザルト表示 ---
+    function evaluateResult(finalTime, count) {
+      let titleObj = TITLES[0];
+      let estRank = 99999;
+      let topPercent = '99.9%';
+      let wrDiffText = '';
+
+      if (mode === 'speedrun') {
+        const diff = finalTime - WR_SPEEDRUN;
+        wrDiffText = diff <= 0
+          ? `世界記録を ${Math.abs(diff).toFixed(2)}秒 更新！！`
+          : `世界記録(${WR_SPEEDRUN.toFixed(2)}秒)まであと ${diff.toFixed(2)}秒！`;
+
+        if (finalTime <= WR_SPEEDRUN) {
+          titleObj = TITLES[5]; estRank = 1; topPercent = '0.001%';
+        } else if (finalTime <= 3.40) {
+          titleObj = TITLES[4]; estRank = Math.max(2, Math.floor((finalTime - WR_SPEEDRUN) * 120)); topPercent = '0.1%';
+        } else if (finalTime <= 4.30) {
+          titleObj = TITLES[3]; estRank = Math.floor(80 + (finalTime - 3.40) * 600); topPercent = '1.5%';
+        } else if (finalTime <= 5.50) {
+          titleObj = TITLES[2]; estRank = Math.floor(650 + (finalTime - 4.30) * 3500); topPercent = '12%';
+        } else if (finalTime <= 7.20) {
+          titleObj = TITLES[1]; estRank = Math.floor(5000 + (finalTime - 5.50) * 15000); topPercent = '45%';
+        } else {
+          titleObj = TITLES[0]; estRank = Math.floor(35000 + (finalTime - 7.20) * 20000); topPercent = '85%';
+        }
+      } else {
+        const diff = WR_SCORE - count;
+        wrDiffText = diff <= 0
+          ? `世界記録を ${Math.abs(diff)}回 更新！！`
+          : `世界記録(${WR_SCORE}回)まであと ${diff}回！`;
+
+        if (count >= WR_SCORE) {
+          titleObj = TITLES[5]; estRank = 1; topPercent = '0.001%';
+        } else if (count >= 130) {
+          titleObj = TITLES[4]; estRank = Math.max(2, Math.floor((WR_SCORE - count) * 3)); topPercent = '0.1%';
+        } else if (count >= 100) {
+          titleObj = TITLES[3]; estRank = Math.floor(95 + (130 - count) * 25); topPercent = '2.0%';
+        } else if (count >= 75) {
+          titleObj = TITLES[2]; estRank = Math.floor(900 + (100 - count) * 180); topPercent = '15%';
+        } else if (count >= 50) {
+          titleObj = TITLES[1]; estRank = Math.floor(6000 + (75 - count) * 900); topPercent = '50%';
+        } else {
+          titleObj = TITLES[0]; estRank = Math.floor(35000 + (50 - count) * 1500); topPercent = '88%';
+        }
+      }
+
+      return { titleObj, estRank, topPercent, wrDiffText };
+    }
+
+    function showResult() {
+      state = 'RESULT';
+      climaxOverlay.classList.add('hidden');
+      resultModal.classList.remove('hidden');
+
+      // 誤タップ防止ロック（0.6秒）
+      retryLocked = true;
+      retryBtn.disabled = true;
+      setTimeout(() => {
+        retryLocked = false;
+        retryBtn.disabled = false;
+      }, 600);
+
+      const finalTime = mode === 'speedrun' ? elapsedTime : SCORE_TIME_LIMIT;
+      const avgTps = finalTime > 0 ? (tapCount / finalTime) : 0;
+      const { titleObj, estRank, topPercent, wrDiffText } = evaluateResult(finalTime, tapCount);
+
+      // 称号アンロック＆自己ベスト更新
+      unlockTitle(titleObj.id);
+      const prevBest = getBest(mode);
+      let isNewPB = false;
+      if (mode === 'speedrun') {
+        const r = parseFloat(finalTime.toFixed(2));
+        if (prevBest === null || r < prevBest) { setBest('speedrun', r); isNewPB = true; }
+      } else {
+        if (prevBest === null || tapCount > prevBest) { setBest('score', tapCount); isNewPB = true; }
+      }
+      refreshFooterStats();
+
+      // UI反映
+      document.getElementById('res-wr-badge').classList.toggle('hidden', !isCurrentRunWR);
+      document.getElementById('res-pb-badge').classList.toggle('hidden', isCurrentRunWR || !isNewPB);
+      document.getElementById('res-mode-badge').textContent =
+        mode === 'speedrun' ? '⚡ 最速イクゥモード(50回)' : '⏱ 10秒連打アタック';
+      document.getElementById('res-world-rank').textContent =
+        `🌍 世界推定 ${estRank.toLocaleString()}位（上位 ${topPercent}）`;
+      document.getElementById('res-wr-diff').textContent = wrDiffText;
+      document.getElementById('res-title').textContent = `${titleObj.badge} ${titleObj.name}`;
+      document.getElementById('res-comment').textContent = titleObj.comment;
+      document.getElementById('res-time').textContent = `${finalTime.toFixed(2)}秒`;
+      document.getElementById('res-count').textContent = `${tapCount}回`;
+      document.getElementById('res-tps').textContent = `${avgTps.toFixed(1)}/秒`;
+
+      // ハンコ押下アニメーション＆効果音
+      const stampEl = document.getElementById('res-title-stamp');
+      stampEl.classList.remove('hanko-stamp');
+      void stampEl.offsetWidth;
+      stampEl.classList.add('hanko-stamp');
+      setTimeout(() => sound.playHankoStamp(), 120);
+
+      // シェア文面生成
+      const modeStr = mode === 'speedrun' ? '最速イクゥモード' : '10秒連打アタック';
+      const recStr = mode === 'speedrun'
+        ? `記録：${finalTime.toFixed(2)}秒（秒間${avgTps.toFixed(1)}連打）`
+        : `記録：10秒で${tapCount}パンパン！（秒間${avgTps.toFixed(1)}連打）`;
+      const isWeb = /^https?:\/\//i.test(window.location.href);
+      const urlLine = isWeb ? `\n${window.location.href}` : '';
+      currentShareText = `💥「超高速！腰振りパンパン選手権DX」\n【${modeStr}】\n${recStr}\n🌍 世界推定 ${estRank.toLocaleString()}位（上位${topPercent}）\n認定称号：『${titleObj.name}』\n#腰振りパンパン選手権 #バカゲー${urlLine}`;
+    }
+
+    retryBtn.addEventListener('click', (e) => { e.stopPropagation(); if (!retryLocked) resetGame(); });
+
+    document.getElementById('share-x-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.open(`https://x.com/intent/tweet?text=${encodeURIComponent(currentShareText)}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('copy-btn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const ta = document.createElement('textarea');
+      ta.value = currentShareText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('コピーしました！');
+      } catch (err) {
+        if (navigator.clipboard) navigator.clipboard.writeText(currentShareText).then(() => showToast('コピーしました！'));
+      }
+      document.body.removeChild(ta);
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 1800);
+    }
+
+    // --- 13. HUD更新（WRリアルタイム比較） ---
+    function updateHUD() {
+      hudTime.textContent = mode === 'speedrun'
+        ? elapsedTime.toFixed(2)
+        : Math.max(0, SCORE_TIME_LIMIT - elapsedTime).toFixed(2);
+      hudCount.textContent = tapCount;
+
+      const nowMs = performance.now();
+      recentTaps = recentTaps.filter(t => nowMs - t <= 1000);
+      hudTps.textContent = recentTaps.length.toFixed(1);
+
+      // WRペース比較
+      if (state === 'PLAYING' && elapsedTime > 0.25) {
+        if (mode === 'speedrun') {
+          const paceTime = (elapsedTime / Math.max(1, tapCount)) * SPEEDRUN_TARGET;
+          if (paceTime <= WR_SPEEDRUN) {
+            hudWrStatus.textContent = '🔥 WR更新ペース！！';
+            hudWrStatus.className = 'text-yellow-300 wr-pulse';
+          } else if (paceTime <= WR_SPEEDRUN + 0.8) {
+            hudWrStatus.textContent = '⚡ WR圏内！もっと速く！';
+            hudWrStatus.className = 'text-orange-400';
+          } else {
+            hudWrStatus.textContent = `予測 ${paceTime.toFixed(1)}秒ペース`;
+            hudWrStatus.className = 'text-zinc-300';
+          }
+        } else {
+          const paceCount = Math.floor((tapCount / elapsedTime) * SCORE_TIME_LIMIT);
+          if (tapCount >= WR_SCORE || paceCount >= WR_SCORE) {
+            hudWrStatus.textContent = '🔥 WR更新ペース！！';
+            hudWrStatus.className = 'text-yellow-300 wr-pulse';
+          } else if (paceCount >= WR_SCORE - 25) {
+            hudWrStatus.textContent = '⚡ WR目前！押し切れ！';
+            hudWrStatus.className = 'text-orange-400';
+          } else {
+            hudWrStatus.textContent = `予測 ${paceCount}回ペース`;
+            hudWrStatus.className = 'text-zinc-300';
+          }
+        }
+      }
+
+      tensionBar.style.width = `${Math.min(100, tension)}%`;
+      if (isFever) {
+        tensionText.textContent = '⚡ FEVER!! 限界突破中！！ ⚡';
+      } else {
+        tensionText.textContent = `テンション ${Math.floor(tension)}%`;
+      }
+    }
+
+    // --- 14. 更新ループ ---
+    function update(dt) {
+      if (state === 'PLAYING') {
+        elapsedTime += dt;
+        if (mode === 'score' && elapsedTime >= SCORE_TIME_LIMIT) {
+          elapsedTime = SCORE_TIME_LIMIT;
+          startFinishSequence();
+        }
+      } else if (state === 'SLOWMO') {
+        phaseTimer -= dt;
+        dt *= 0.18; // スローモーション演出
+        if (phaseTimer <= 0) triggerClimaxBlast();
+      } else if (state === 'CLIMAX') {
+        phaseTimer -= dt;
+        blastY -= dt * 1100;
+        blastRot += dt * 20;
+        if (phaseTimer <= 0) showResult();
+      }
+
+      hipOffset += (hipTarget - hipOffset) * Math.min(1, dt * 35);
+      hipTarget *= Math.pow(0.04, dt);
+
+      for (let i = afterimages.length - 1; i >= 0; i--) {
+        afterimages[i].alpha -= dt * 4.8;
+        if (afterimages[i].alpha <= 0) afterimages.splice(i, 1);
+      }
+
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.life -= dt;
+        sw.r = 14 + (sw.maxR - 14) * (1 - Math.max(0, sw.life / sw.maxLife));
+        if (sw.life <= 0) shockwaves.splice(i, 1);
+      }
+
+      if (shakePower > 0) shakePower = Math.max(0, shakePower - dt * 70);
+
+      // FEVER炎オーラ
+      if ((state === 'PLAYING' && isFever) || state === 'CLIMAX') {
+        for (let i = 0; i < 3; i++) {
+          flameParticles.push({
+            x: window.innerWidth / 2 + (Math.random() - 0.5) * 190,
+            y: window.innerHeight / 2 + 125 + (Math.random() - 0.5) * 35,
+            vx: (Math.random() - 0.5) * 75,
+            vy: -260 - Math.random() * 290,
+            size: 14 + Math.random() * 24,
+            life: 0.65,
+            maxLife: 0.65,
+            color: Math.random() < 0.5 ? '#ff2a00' : '#ffae00'
+          });
+        }
+      }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const p = floatingTexts[i];
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; p.life -= dt;
+        if (p.life <= 0) floatingTexts.splice(i, 1);
+      }
+      for (let i = sweatParticles.length - 1; i >= 0; i--) {
+        const s = sweatParticles[i];
+        s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 680 * dt; s.life -= dt;
+        if (s.life <= 0) sweatParticles.splice(i, 1);
+      }
+      for (let i = flameParticles.length - 1; i >= 0; i--) {
+        const f = flameParticles[i];
+        f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt;
+        if (f.life <= 0) flameParticles.splice(i, 1);
+      }
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const c = confettiParticles[i];
+        c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vRot * dt;
+        if (c.y > window.innerHeight + 40) confettiParticles.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    // --- 15. 描画ループ ---
+    function draw() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const cx = w / 2;
+      const cy = h / 2 + 35;
+
+      // 背景：フィニッシュ時は宇宙（銀河＆星）、通常時はテンション変化
+      if (state === 'CLIMAX' || state === 'RESULT') {
+        const grad = ctx.createRadialGradient(cx, cy, 20, cx, cy, Math.max(w, h));
+        grad.addColorStop(0, '#3b0764');
+        grad.addColorStop(0.5, '#0f172a');
+        grad.addColorStop(1, '#020617');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 瞬く星々
+        const nowS = performance.now() * 0.005;
+        for (const st of stars) {
+          ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(nowS + st.twinkle));
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      } else {
+        if (isFever) ctx.fillStyle = '#e11d48';
+        else if (tension >= 35) ctx.fillStyle = '#f97316';
+        else ctx.fillStyle = '#facc15';
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      ctx.save();
+      if (shakePower > 0) {
+        ctx.translate((Math.random() - 0.5) * shakePower, (Math.random() - 0.5) * shakePower);
+      }
+
+      // 集中線
+      if (tension >= 35 || isFever || state === 'CLIMAX') {
+        drawSpeedLines(cx, cy, Math.max(w, h));
+      }
+
+      // 炎オーラ
+      for (const f of flameParticles) {
+        ctx.globalAlpha = Math.max(0, f.life / f.maxLife) * 0.8;
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // FEVER稲妻オーラ
+      if (isFever && (state === 'PLAYING' || state === 'SLOWMO')) {
+        drawLightningAura(cx, cy);
+      }
+
+      // 地面の影
+      if (state !== 'CLIMAX' && state !== 'RESULT') {
+        ctx.fillStyle = 'rgba(9, 9, 11, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 125, 78, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 衝撃波
+      for (const sw of shockwaves) {
+        ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // カラフル残像
+      for (const img of afterimages) {
+        drawCharacter(cx, cy + blastY, img.offset, img.alpha * 0.45, img.color);
+      }
+
+      // メイン棒人間
+      ctx.save();
+      ctx.translate(cx, cy + blastY);
+      ctx.rotate(blastRot);
+      drawCharacter(0, 0, hipOffset, 1, null);
+      ctx.restore();
+
+      // 汗
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#09090b';
+      ctx.lineWidth = 2;
+      for (const s of sweatParticles) {
+        ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // 擬音テキスト
+      for (const p of floatingTexts) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.scale(p.scale, p.scale);
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.font = '900 32px "M PLUS Rounded 1c", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#09090b';
+        ctx.strokeText(p.text, 0, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, 0, 0);
+        ctx.restore();
+      }
+
+      // 紙吹雪
+      for (const c of confettiParticles) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.rot);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawLightningAura(cx, cy) {
+      ctx.save();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 12;
+      for (let b = 0; b < 4; b++) {
+        ctx.beginPath();
+        let lx = cx + (Math.random() - 0.5) * 140;
+        let ly = cy - 110 + (Math.random() - 0.5) * 40;
+        ctx.moveTo(lx, ly);
+        for (let s = 0; s < 4; s++) {
+          lx += (Math.random() - 0.5) * 55;
+          ly += 50;
+          ctx.lineTo(lx, ly);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawSpeedLines(cx, cy, maxR) {
+      const lineCount = isFever ? 56 : 28;
+      const innerR = Math.min(window.innerWidth, window.innerHeight) * (isFever ? 0.22 : 0.34);
+      const t = performance.now() * 0.02;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.fillStyle = state === 'CLIMAX' ? 'rgba(255, 255, 255, 0.16)' : 'rgba(9, 9, 11, 0.22)';
+      for (let i = 0; i < lineCount; i++) {
+        const a = (i / lineCount) * Math.PI * 2 + Math.sin(t + i) * 0.03;
+        const spread = 0.02 + (i % 3) * 0.01;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+        ctx.lineTo(Math.cos(a - spread) * maxR, Math.sin(a - spread) * maxR);
+        ctx.lineTo(Math.cos(a + spread) * maxR, Math.sin(a + spread) * maxR);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawCharacter(x, y, hipX, alpha, ghostColor) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+
+      const isGhost = Boolean(ghostColor);
+      const strokeColor = isGhost ? ghostColor : '#09090b';
+      const headX = -hipX * 0.26;
+      const headY = -74 + Math.abs(hipX) * 0.16;
+      const shoulderY = -28;
+      const hipY = 38;
+      const footY = 120;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 11;
+
+      // 両足
+      ctx.beginPath();
+      ctx.moveTo(hipX - 10, hipY);
+      ctx.quadraticCurveTo(hipX - 30, 80, -35, footY);
+      ctx.moveTo(hipX + 10, hipY);
+      ctx.quadraticCurveTo(hipX + 30, 80, 35, footY);
+      ctx.stroke();
+
+      // 背骨
+      ctx.beginPath();
+      ctx.moveTo(headX, shoulderY);
+      ctx.quadraticCurveTo(hipX * 0.72, 6, hipX, hipY);
+      ctx.stroke();
+
+      // 両腕
+      const armWave = Math.sin(performance.now() * 0.05) * (isFever ? 22 : 6);
+      ctx.beginPath();
+      ctx.moveTo(headX, shoulderY + 6);
+      ctx.lineTo(headX - 44, shoulderY + 34 + armWave);
+      ctx.moveTo(headX, shoulderY + 6);
+      ctx.lineTo(headX + 44, shoulderY + 34 - armWave);
+      ctx.stroke();
+
+      // 赤いパンツアクセント
+      if (!isGhost) {
+        ctx.fillStyle = '#e11d48';
+        ctx.strokeStyle = '#09090b';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(hipX, hipY, 24, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 頭
+      ctx.fillStyle = isGhost ? ghostColor : '#ffffff';
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(headX, headY, 40, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 顔文字
+      if (!isGhost) {
+        let face = '・ω・';
+        if (state === 'CLIMAX' || state === 'RESULT') face = '☆∀☆';
+        else if (isFever) face = '＞＜';
+        else if (tension >= 35) face = '゜Д゜';
+
+        ctx.fillStyle = '#09090b';
+        ctx.font = '900 22px "M PLUS Rounded 1c", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(face, headX, headY + 2);
+
+        if (isFever) {
+          ctx.fillStyle = 'rgba(225, 29, 72, 0.55)';
+          ctx.beginPath();
+          ctx.arc(headX - 24, headY + 12, 7.5, 0, Math.PI * 2);
+          ctx.arc(headX + 24, headY + 12, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    // --- 16. メインループ ---
+    let lastTime = 0;
+    function gameLoop(timestamp) {
+      const dt = Math.min(0.05, (timestamp - lastTime) / 1000 || 0.016);
+      lastTime = timestamp;
+      update(dt);
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      updateModeUI();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
